@@ -39,7 +39,7 @@ jobs:
           test "$tag" = "$fw" || { echo "::error::Tag v$tag does not match DS_FW_VERSION $fw"; exit 1; }
           echo "VERSION=$fw" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
