@@ -1,5 +1,7 @@
 # DatePip
 
+[![Build firmware](https://github.com/seanreiglegh/DatePip/actions/workflows/build.yml/badge.svg)](https://github.com/seanreiglegh/DatePip/actions/workflows/build.yml) · Website: https://datepip.com · Source: https://github.com/seanreiglegh/DatePip
+
 Revision: 4.3.4  ·  Firmware 4.3.4  ·  2026-12-20
 
 A touchscreen date label printer. Tap **TODAY** to print today's date, tap one of the two **+N days** buttons to print a use-by label, or tap **PICK DATE** to choose any number of days (0–90) with − and +. Labels print on a Phomemo M110 over Bluetooth LE, on 40 × 30 mm labels.
@@ -122,6 +124,13 @@ The `site/` folder is the whole website: home page with a live label preview, in
 - **Deploy with Wrangler (`wrangler.jsonc`):** `npm install`, `npx wrangler login`, then `npm run deploy`. That builds `site/` and publishes it to datepip.com and www.datepip.com as a static-assets Worker. `npm run dev` previews it at http://localhost:8787; `npm run check` is a dry run.
 - **Later, from GitHub:** connect the repo in Cloudflare (Workers Builds) with deploy command `npm run deploy`.
 - **Email:** the pages list hello@datepip.com; set it up with Cloudflare Email Routing.
+
+## Repository and releases
+
+- **CI:** `.github/workflows/build.yml` builds both boards on every push and pull request.
+- **Releases:** push a tag that matches `DS_FW_VERSION` (for example `git tag v4.3.4 && git push origin v4.3.4`). `.github/workflows/release.yml` builds that tag and publishes a GitHub release with both firmware images, the STLs, the manual and SHA-256 checksums.
+- **Dependencies:** Dependabot (`.github/dependabot.yml`) opens weekly pull requests for Wrangler and the GitHub Actions. LovyanGFX and NimBLE-Arduino are pinned to tags in `platformio.ini` and updated by hand.
+- **Security:** see `SECURITY.md`.
 
 ## Food safety disclaimer
 

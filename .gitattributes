@@ -1,0 +1,16 @@
+# DatePip — .gitattributes
+# Revision: 1.0
+# Revision history (most recent first)
+#   1.0  2026-12-20  Initial version: LF for shell scripts, binary for firmware,
+#                    STL and images, so Windows checkouts can't break the
+#                    Linux build (Cloudflare, GitHub Actions).
+
+* text=auto
+*.sh        text eol=lf
+*.yml       text eol=lf
+*.ini       text eol=lf
+_headers    text eol=lf
+*.bin       binary
+*.stl       binary
+*.png       binary
+*.woff2     binary

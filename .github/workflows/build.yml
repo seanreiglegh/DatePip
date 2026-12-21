@@ -1,0 +1,66 @@
+# DatePip — firmware build
+# Revision: 1.0
+# Copyright (C) 2026 Sean Reigle
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Builds both firmware images (Freenove FNK0104B and CYD) on every push and
+# pull request, and keeps the factory images as downloadable artifacts.
+#
+# Revision history (most recent first)
+#   1.0  2026-12-20  Initial version.
+name: Build firmware
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build ${{ matrix.env }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [fnk0104b, cyd]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Build
+        run: pio run -e ${{ matrix.env }}
+
+      - name: Collect firmware
+        run: |
+          mkdir -p out
+          cp .pio/build/${{ matrix.env }}/firmware.factory.bin out/datepip-${{ matrix.env }}.factory.bin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: datepip-${{ matrix.env }}
+          path: out/
+          retention-days: 30

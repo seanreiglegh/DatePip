@@ -1,0 +1,75 @@
+# DatePip — release
+# Revision: 1.0
+# Copyright (C) 2026 Sean Reigle
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Pushing a tag like v4.3.4 builds both firmware images from that tag and
+# publishes a GitHub release with them, the three case STLs and the manual.
+# The tag must match DS_FW_VERSION in DatePip/Config.h or the job stops.
+#
+#   git tag v4.3.4
+#   git push origin v4.3.4
+#
+# Revision history (most recent first)
+#   1.0  2026-12-20  Initial version.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write          # create the release and upload its files
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check tag matches firmware version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          fw=$(sed -n 's/^#define DS_FW_VERSION "\(.*\)"/\1/p' DatePip/Config.h)
+          echo "tag=$tag firmware=$fw"
+          test "$tag" = "$fw" || { echo "::error::Tag v$tag does not match DS_FW_VERSION $fw"; exit 1; }
+          echo "VERSION=$fw" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+
+      - name: Build both boards
+        run: |
+          pip install --upgrade platformio
+          pio run -e fnk0104b -e cyd
+
+      - name: Collect release files
+        run: |
+          mkdir -p out
+          cp .pio/build/fnk0104b/firmware.factory.bin "out/datepip-fnk0104b-${VERSION}.factory.bin"
+          cp .pio/build/cyd/firmware.factory.bin      "out/datepip-cyd-${VERSION}.factory.bin"
+          cp case/datepip_*.stl out/
+          cp "DatePip User Manual.html" "out/DatePip-User-Manual-${VERSION}.html"
+          (cd out && sha256sum * > SHA256SUMS.txt)
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "DatePip $VERSION" \
+            --notes "Firmware $VERSION for the Freenove FNK0104B and the CYD board, case STL files and the user manual. Easiest install: https://datepip.com/#flash (Chrome or Edge). Flash a .factory.bin at 0x0 to install by hand. Checksums are in SHA256SUMS.txt."
