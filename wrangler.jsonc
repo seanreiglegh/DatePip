@@ -1,0 +1,33 @@
+// =============================================================================
+//  DatePip website — wrangler.jsonc
+//  Revision: 1.0
+//  Copyright (C) 2026 Sean Reigle
+//  SPDX-License-Identifier: GPL-3.0-or-later
+//
+//  Deploys site/ to Cloudflare as a static-assets-only Worker (no Worker code).
+//  site/_headers (security headers) and site/404.html are honoured.
+//
+//    npm install            once
+//    npx wrangler login     once
+//    npm run deploy         builds site/ from the repo, then deploys
+//    npm run dev            local preview at http://localhost:8787
+//
+//  Revision history (most recent first)
+//    1.0  2026-12-20  Initial version.
+// =============================================================================
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "datepip",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [
+    { "pattern": "datepip.com", "custom_domain": true },
+    { "pattern": "www.datepip.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "observability": { "enabled": false }
+}

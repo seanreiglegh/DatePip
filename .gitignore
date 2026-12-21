@@ -1,0 +1,9 @@
+# Revision: 1.0
+# Revision history (most recent first)
+#   1.0  2026-12-19  Initial version.
+.pio/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+.wrangler/

@@ -1,0 +1,233 @@
+/* ============================================================================
+   DatePip website — site.css
+   Revision: 1.1
+   Copyright (C) 2026 Sean Reigle
+   SPDX-License-Identifier: GPL-3.0-or-later
+
+   Palette: freezer frost background, slate text, the device's own teal, and
+   thermal-label white on a liner grey. Type: Barlow Condensed for display (a
+   label-maker voice), Barlow for reading. Fonts are self-hosted (no third
+   party requests; see /privacy/).
+
+   Revision history (most recent first)
+     1.1  2026-12-20  .affiliate disclosure line.
+     1.0  2026-12-20  Initial version.
+   ========================================================================= */
+
+@font-face { font-family: "Barlow"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../fonts/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-style: normal; font-display: swap;
+  src: url("../fonts/barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal; font-display: swap;
+  src: url("../fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("../fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --frost: #e4ebeb;
+  --frost-deep: #d3dddc;
+  --slate: #1f2d30;
+  --slate-soft: #4a5b5e;
+  --teal: #008c7d;
+  --teal-dark: #00665b;
+  --label: #ffffff;
+  --liner: #c3d0ce;
+  --ink: #000000;
+  --measure: 66ch;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --text: "Barlow", "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--frost);
+  color: var(--slate);
+  font: 400 1.0625rem/1.6 var(--text);
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--teal-dark); text-underline-offset: 0.18em; }
+a:hover { color: var(--teal); }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 2px; }
+
+.wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+
+/* ---- header -------------------------------------------------------------- */
+.site-head { padding: 1.25rem 0; }
+.site-head .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.brand { font: 700 1.75rem/1 var(--display); color: var(--teal); text-decoration: none; letter-spacing: 0.01em; }
+.brand:hover { color: var(--teal-dark); }
+.site-head nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.site-head nav a { color: var(--slate); text-decoration: none; font-weight: 600; }
+.site-head nav a:hover { color: var(--teal-dark); text-decoration: underline; }
+
+/* ---- hero: the label is the page's one bold element ----------------------- */
+.hero { padding: 2.5rem 0 4rem; }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: center; }
+.hero h1 {
+  font: 700 clamp(2.75rem, 6vw, 4.75rem)/0.95 var(--display);
+  margin: 0 0 1.25rem;
+  letter-spacing: -0.01em;
+  max-width: 12ch;
+}
+.hero p { max-width: 34rem; margin: 0 0 1rem; font-size: 1.1875rem; }
+.hero .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.75rem; }
+
+.button {
+  display: inline-block;
+  font: 600 1.0625rem/1 var(--text);
+  padding: 0.85rem 1.3rem;
+  border-radius: 6px;
+  border: 2px solid var(--teal);
+  background: var(--teal);
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
+.button.quiet { background: transparent; color: var(--teal-dark); }
+.button.quiet:hover { background: var(--teal); color: #fff; }
+.button[aria-disabled="true"] { border-color: var(--liner); background: transparent; color: var(--slate-soft); cursor: default; }
+
+/* The roll: a liner strip with one 40 x 30 mm label on it (4:3). */
+.roll {
+  background: var(--liner);
+  padding: 1.6rem 0;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(31, 45, 48, 0.08);
+  position: relative;
+}
+.roll::before, .roll::after {   /* neighbouring labels, cut off by the edges */
+  content: ""; position: absolute; top: 1.6rem; bottom: 1.6rem; width: 6%;
+  background: var(--label); border-radius: 0 6px 6px 0; left: 0;
+}
+.roll::after { left: auto; right: 0; border-radius: 6px 0 0 6px; }
+.label {
+  width: 80%;
+  aspect-ratio: 4 / 3;
+  margin-inline: auto;
+  background: var(--label);
+  color: var(--ink);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1;
+  container-type: inline-size;
+  box-shadow: 0 1px 0 rgba(31, 45, 48, 0.15);
+}
+.label .today { display: grid; gap: 4cqw; }
+.label .weekday { font-size: 19cqw; }
+.label .longdate { font-size: 11cqw; font-weight: 600; }
+.label .useby { display: grid; gap: 2.6cqw; width: 100%; }
+.label .short { font-size: 7.5cqw; font-weight: 600; }
+.label .band { background: var(--ink); color: var(--label); font-size: 9cqw; padding: 1.6cqw 0; margin: 0 3.1cqw; }  /* firmware: 10 px inset of 320 */
+.label .big { font-size: 15.5cqw; }
+.label .plus { font-size: 7cqw; font-weight: 600; }
+.label [hidden] { display: none; }
+
+.stepper { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.25rem; }
+.stepper button {
+  width: 3.25rem; height: 3.25rem;
+  border-radius: 6px;
+  border: 2px solid var(--slate);
+  background: var(--label);
+  color: var(--slate);
+  font: 700 1.75rem/1 var(--display);
+  cursor: pointer;
+}
+.stepper button:hover { border-color: var(--teal); color: var(--teal-dark); }
+.stepper output { font: 600 1.25rem/1.2 var(--display); min-width: 9ch; text-align: center; }
+.roll-caption { text-align: center; color: var(--slate-soft); font-size: 0.9375rem; margin: 0.75rem 0 0; }
+
+/* ---- sections ------------------------------------------------------------ */
+section { padding: 3.5rem 0; }
+section + section { border-top: 1px solid var(--frost-deep); }
+h2 { font: 700 clamp(2rem, 3.6vw, 2.75rem)/1.05 var(--display); margin: 0 0 1rem; letter-spacing: -0.005em; }
+h3 { font: 600 1.375rem/1.2 var(--display); margin: 1.75rem 0 0.4rem; letter-spacing: 0.005em; }
+.prose { max-width: var(--measure); }
+.prose p, .prose li { margin: 0 0 0.85rem; }
+.lede { font-size: 1.1875rem; max-width: var(--measure); }
+
+.split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 3rem; align-items: start; }
+
+/* Screens shown at 2x their native 320 x 240, framed like the printed bezel */
+.screen {
+  background: #f4f6f5;
+  padding: 0.9rem 0.9rem 1.6rem;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(31, 45, 48, 0.12);
+  margin: 0;
+}
+.screen img { width: 100%; border-radius: 2px; image-rendering: pixelated; }
+.screen figcaption, figure.plain figcaption { font-size: 0.9375rem; color: var(--slate-soft); margin-top: 0.6rem; }
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2rem; }
+figure.plain { margin: 0; }
+
+/* Parts list as a real table: it is tabular data */
+table.parts { width: 100%; border-collapse: collapse; margin-top: 1.25rem; font-size: 1rem; }
+table.parts th, table.parts td { text-align: left; padding: 0.7rem 0.75rem 0.7rem 0; border-bottom: 1px solid var(--frost-deep); vertical-align: top; }
+table.parts th { font-weight: 600; color: var(--slate-soft); }
+table.parts td:first-child { font-weight: 600; white-space: nowrap; }
+
+/* Flash steps really are a sequence, so they are numbered */
+ol.steps { padding-left: 1.4rem; max-width: var(--measure); }
+ol.steps li { margin-bottom: 0.9rem; padding-left: 0.3rem; }
+ol.steps li::marker { font: 700 1.25rem var(--display); color: var(--teal); }
+.flash-box {
+  background: var(--label);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+  max-width: 40rem;
+  box-shadow: inset 0 0 0 1px rgba(31, 45, 48, 0.1);
+}
+.flash-box p { margin: 0.75rem 0 0; font-size: 0.9375rem; color: var(--slate-soft); }
+.nosupport { color: #8a3b12; font-weight: 600; }
+
+ul.files { list-style: none; padding: 0; margin: 1rem 0 0; max-width: var(--measure); }
+ul.files li { padding: 0.55rem 0; border-bottom: 1px solid var(--frost-deep); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+ul.files span { color: var(--slate-soft); }
+
+.affiliate { font-size: 0.9375rem; color: var(--slate-soft); margin: 0.9rem 0 0; max-width: var(--measure); }
+
+.note {
+  border-left: 4px solid var(--teal);
+  padding: 0.25rem 0 0.25rem 1rem;
+  max-width: var(--measure);
+  margin: 1.5rem 0 0;
+}
+
+/* ---- footer -------------------------------------------------------------- */
+.site-foot { background: var(--slate); color: #d9e3e2; padding: 2.5rem 0 3rem; margin-top: 2rem; font-size: 0.9375rem; }
+.site-foot a { color: #ffffff; }
+.site-foot .wrap { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2rem; }
+.site-foot p { margin: 0 0 0.75rem; max-width: 60ch; }
+.site-foot nav { display: flex; flex-direction: column; gap: 0.4rem; }
+.site-foot strong { color: #fff; }
+
+/* ---- legal pages --------------------------------------------------------- */
+.legal { padding: 2rem 0 3rem; }
+.legal h1 { font: 700 clamp(2.25rem, 5vw, 3.25rem)/1 var(--display); margin: 0 0 0.5rem; }
+.legal .updated { color: var(--slate-soft); margin: 0 0 2rem; }
+.legal h2 { font-size: 1.75rem; margin-top: 2.25rem; }
+
+/* ---- small screens ------------------------------------------------------- */
+@media (max-width: 52rem) {
+  .hero .wrap, .split, .site-foot .wrap { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .hero { padding-top: 1rem; }
+  .shots { grid-template-columns: minmax(0, 1fr); }
+  table.parts td:first-child { white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+@media print {
+  .site-head nav, .stepper, .flash-box, .site-foot nav { display: none; }
+  body { background: #fff; }
+}

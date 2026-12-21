@@ -1,0 +1,9 @@
+{
+  "name": "DatePip",
+  "version": "4.3.4",
+  "new_install_prompt_erase": true,
+  "builds": [
+    { "chipFamily": "ESP32-S3", "parts": [ { "path": "datepip-fnk0104b.bin", "offset": 0 } ] },
+    { "chipFamily": "ESP32",    "parts": [ { "path": "datepip-cyd.bin",      "offset": 0 } ] }
+  ]
+}

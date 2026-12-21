@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<!--
+  DatePip website — index.html
+  Revision: 1.2
+  Copyright (C) 2026 Sean Reigle
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  Revision history (most recent first)
+    1.2  2026-12-20  Amazon link for the screws; socket-cap or pan head (case 1.7).
+    1.1  2026-12-20  Amazon Associates links for the board, printer and labels;
+                     Associates disclosure by the parts list and in the footer.
+    1.0  2026-12-20  Initial version.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DatePip: a one-tap date label printer you build yourself</title>
+<meta name="description" content="DatePip is a small touchscreen that prints today's date or a use-by date on a sticky label. Two off-the-shelf parts, a 3D-printed case and free, open-source firmware.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<meta property="og:title" content="DatePip">
+<meta property="og:description" content="A one-tap date label printer for the kitchen. Open source, built from off-the-shelf parts.">
+<meta property="og:image" content="https://datepip.com/img/case_on_stand.png">
+<meta property="og:url" content="https://datepip.com/">
+<script type="module" src="/js/esp-web-tools/install-button.js"></script>
+<script defer src="/js/label.js"></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/">DatePip</a>
+    <nav aria-label="Main">
+      <a href="#build">Build one</a>
+      <a href="#flash">Install firmware</a>
+      <a href="#case">Case</a>
+      <a href="/manual/">Manual</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div>
+      <h1 id="hero-title">Date the leftovers in one tap.</h1>
+      <p>DatePip is a small touchscreen that prints today's date, or a use-by date, on a sticky label. It sets its own clock over Wi-Fi and prints to a Phomemo M110 over Bluetooth.</p>
+      <p>You build it from two off-the-shelf parts and a 3D-printed case. The firmware is free and open source.</p>
+      <div class="actions">
+        <a class="button" href="#build">Build one</a>
+        <a class="button quiet" href="/manual/">Read the manual</a>
+      </div>
+    </div>
+    <div>
+      <div class="roll">
+        <div class="label" data-label role="img" aria-label="Today's date label">
+          <div class="today" data-today>
+            <span class="weekday" data-weekday>Sunday</span>
+            <span class="longdate" data-longdate>Dec 20, 2026</span>
+          </div>
+          <div class="useby" data-useby hidden>
+            <span class="short" data-short></span>
+            <span class="band">USE BY</span>
+            <span class="big" data-big></span>
+            <span class="plus" data-plus></span>
+          </div>
+        </div>
+      </div>
+      <div class="stepper">
+        <button type="button" data-step="-1" aria-label="One day fewer">−</button>
+        <output data-days-out aria-live="polite">Today</output>
+        <button type="button" data-step="1" aria-label="One day more">+</button>
+      </div>
+      <p class="roll-caption">A DatePip label with today's date, laid out as the device prints it. Use − and + for a use-by label.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="how-title">
+  <div class="wrap split">
+    <div class="prose">
+      <h2 id="how-title">How it works</h2>
+      <p>Tap <strong>TODAY</strong> to print the weekday and date. Tap <strong>+3 days</strong> or <strong>+5 days</strong> for a use-by label, or <strong>PICK DATE</strong> to choose anything from 0 to 90 days with − and +.</p>
+      <p>The date comes from internet time servers and follows daylight saving on its own, so there's nothing to set. The two quick buttons can be changed to any number of days on the setup page.</p>
+      <p>Setup is done from your phone: DatePip shows a QR code, you join its setup network and pick your Wi-Fi. It finds the printer by itself and checks it really is an M110 before printing.</p>
+    </div>
+    <figure class="screen">
+      <img src="/img/main.png" width="320" height="240" alt="DatePip home screen: a large TODAY button showing Sunday, Dec 20, 2026; buttons for +3 days, +5 days and PICK DATE; DatePip in teal with the firmware version at the bottom, and a SETUP button.">
+      <figcaption>The home screen.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap shots">
+    <figure class="screen">
+      <img src="/img/datepick_5.png" width="320" height="240" loading="lazy" alt="Pick a date screen set to +5 days, with minus and plus buttons and a PRINT USE BY button.">
+      <figcaption>Pick a date: hold − or + to change faster.</figcaption>
+    </figure>
+    <figure class="screen">
+      <img src="/img/printing_today.png" width="320" height="240" loading="lazy" alt="Printing screen showing a preview of the label being printed.">
+      <figcaption>Each print waits for the printer to confirm it.</figcaption>
+    </figure>
+    <figure class="screen">
+      <img src="/img/picker_scrolled.png" width="320" height="240" loading="lazy" alt="Choose printer screen listing nearby Bluetooth devices with arrows to scroll.">
+      <figcaption>Choose a printer by hand if you have more than one.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="build" aria-labelledby="build-title">
+  <div class="wrap">
+    <h2 id="build-title">What you need</h2>
+    <p class="lede">No soldering and no wiring. The display board plugs into USB power and talks to the printer over Bluetooth.</p>
+    <table class="parts">
+      <thead>
+        <tr><th scope="col">Part</th><th scope="col">Details</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Display board</td><td>Freenove FNK0104B: ESP32-S3 with a 2.8" 320 × 240 capacitive touchscreen. On Amazon it's listed as “Freenove ESP32 Display ESP32-S3 CYD 2.8 Inch”. <a href="https://link.amazon/B0bX1u6x0" rel="sponsored noopener" target="_blank">View on Amazon</a> (paid link)</td></tr>
+        <tr><td>Label printer</td><td>Phomemo M110, Bluetooth. <a href="https://link.amazon/B06xcBLSr" rel="sponsored noopener" target="_blank">View on Amazon</a> (paid link)</td></tr>
+        <tr><td>Labels</td><td>40 × 30 mm thermal labels with gaps, made for the M110. <a href="https://link.amazon/B05l8mbPX" rel="sponsored noopener" target="_blank">View on Amazon</a> (paid link)</td></tr>
+        <tr><td>Power</td><td>A USB-C data cable and any 5 V USB phone charger.</td></tr>
+        <tr><td>Screws</td><td>4 × M3 × 12 mm self-tapping screws, socket-cap or pan head. They cut their own thread into the case. <a href="https://link.amazon/B07mxWPp4" rel="sponsored noopener" target="_blank">View on Amazon</a> (paid link)</td></tr>
+        <tr><td>Case</td><td>Three printed parts: bezel, back shell and stand. PLA or PETG, no supports. See <a href="#case">Case</a>.</td></tr>
+      </tbody>
+    </table>
+    <p class="affiliate">Links marked “paid link” go to Amazon. As an Amazon Associate I earn from qualifying purchases. It doesn't change the price you pay.</p>
+    <p class="note">The firmware also runs on the cheaper ESP32-2432S028R (“CYD”) board with a resistive touchscreen. The case only fits the Freenove board.</p>
+  </div>
+</section>
+
+<section id="flash" aria-labelledby="flash-title">
+  <div class="wrap">
+    <h2 id="flash-title">Install the firmware</h2>
+    <p class="lede">You can install DatePip straight from this page using Chrome or Edge on a computer. Nothing to download, no tools to install.</p>
+    <ol class="steps">
+      <li>Plug the display board into your computer with a USB-C cable that carries data, not just power.</li>
+      <li>Select <strong>Install DatePip</strong> and choose the board's port from the list.</li>
+      <li>If no port shows up, hold <strong>BOOT</strong> on the board, tap <strong>RESET</strong>, let go of BOOT and try again.</li>
+      <li>When it finishes, the board restarts and shows a QR code for setup. The <a href="/manual/#setup">manual</a> takes it from there.</li>
+    </ol>
+    <div class="flash-box">
+      <esp-web-install-button manifest="/firmware/manifest.json">
+        <button slot="activate" class="button" type="button">Install DatePip <span data-fw-version>4.3.4</span></button>
+        <span slot="unsupported" class="nosupport">Installing from the browser needs Chrome or Edge on a computer. Use one of those, or download the firmware below and flash it with esptool.</span>
+        <span slot="not-allowed" class="nosupport">Installing from the browser only works over a secure (https) connection.</span>
+      </esp-web-install-button>
+      <p>Updating an existing DatePip? Choose not to erase the device and your Wi-Fi, printer and settings are kept. The installer runs entirely in your browser: it talks to the board over USB and sends nothing to us.</p>
+    </div>
+  </div>
+</section>
+
+<section id="case" aria-labelledby="case-title">
+  <div class="wrap split">
+    <div class="prose">
+      <h2 id="case-title">Print the case</h2>
+      <p>The case is a bezel around the screen, a back shell and a stand that holds the screen at 20°. The back shell's lip drops over a step on the bezel so the two line up before you add the screws.</p>
+      <h3>Print settings</h3>
+      <ul>
+        <li>PLA for a test fit, PETG for a case that lives near the stove.</li>
+        <li>0.2 mm layers, no supports. Bezel face down, back shell outside face down, stand on its side.</li>
+        <li>3 walls and 20% infill for the bezel and back shell; 4 walls and 25–30% gyroid for the stand.</li>
+        <li>In Bambu Studio, set the wall generator to Arachne so the thin lip prints solid.</li>
+      </ul>
+      <h3>Assembly</h3>
+      <p>Lay the board face down in the bezel, drop the back shell on and drive the four M3 × 12 mm screws in from the back. Stop when they're snug.</p>
+    </div>
+    <div>
+      <figure class="plain">
+        <img src="/img/case_on_stand.png" loading="lazy" alt="Render of the DatePip case standing in its tilted stand.">
+        <figcaption>Case and stand, rendered from the print files.</figcaption>
+      </figure>
+      <figure class="plain" style="margin-top:1.5rem">
+        <img src="/img/case_exploded.png" loading="lazy" alt="Exploded render: bezel, display board and back shell.">
+        <figcaption>Bezel, board and back shell.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="downloads" aria-labelledby="dl-title">
+  <div class="wrap">
+    <h2 id="dl-title">Downloads</h2>
+    <ul class="files">
+      <li><a href="/manual/">User manual</a><span>Read online or save the page</span></li>
+      <li><a href="/dl/datepip-fnk0104b-4.3.4.factory.bin" download>datepip-fnk0104b-4.3.4.factory.bin</a><span>Firmware, Freenove board, flash at 0x0</span></li>
+      <li><a href="/dl/datepip-cyd-4.3.4.factory.bin" download>datepip-cyd-4.3.4.factory.bin</a><span>Firmware, CYD board, flash at 0x0</span></li>
+      <li><a href="/dl/datepip_bezel.stl" download>datepip_bezel.stl</a><span>Case: bezel</span></li>
+      <li><a href="/dl/datepip_back.stl" download>datepip_back.stl</a><span>Case: back shell</span></li>
+      <li><a href="/dl/datepip_stand.stl" download>datepip_stand.stl</a><span>Case: stand</span></li>
+    </ul>
+    <div class="actions" style="margin-top:1.75rem">
+      <span class="button" aria-disabled="true">Source code on GitHub: coming soon</span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p><strong>Food safety.</strong> DatePip prints the date you choose. It doesn't know what the food is or how it was stored, so a printed use-by date is not a food-safety guarantee. Follow FDA/USDA storage guidance, or your local health code in a business.</p>
+      <p>DatePip™ © 2026 Sean Reigle. Firmware, case designs and manual are free software under the <a href="/terms/#license">GNU GPL v3 or later</a>, provided without warranty. Phomemo, Freenove and Espressif are trademarks of their owners; DatePip is not affiliated with them.</p>
+      <p>As an Amazon Associate I earn from qualifying purchases.</p>
+    </div>
+    <nav aria-label="Site information">
+      <a href="/manual/">Manual</a>
+      <a href="/privacy/">Privacy policy</a>
+      <a href="/terms/">Terms of use</a>
+      <a href="mailto:hello@datepip.com">hello@datepip.com</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

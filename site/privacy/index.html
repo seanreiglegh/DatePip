@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!--
+  DatePip website — privacy/index.html
+  Revision: 1.1
+  Copyright (C) 2026 Sean Reigle
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  Revision history (most recent first)
+    1.1  2026-12-20  Amazon Associates links section.
+    1.0  2026-12-20  Initial version.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · DatePip</title>
+<meta name="description" content="DatePip's privacy policy: what this website and the DatePip device do and don't collect.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="/">DatePip</a>
+    <nav aria-label="Main">
+      <a href="/#build">Build one</a>
+      <a href="/#flash">Install firmware</a>
+      <a href="/manual/">Manual</a>
+    </nav>
+  </div>
+</header>
+
+<main class="legal">
+  <div class="wrap prose">
+    <h1>Privacy policy</h1>
+    <p class="updated">Effective 20 December 2026 (updated the same day to cover Amazon links)</p>
+
+    <p>This policy covers the website at datepip.com (“the site”) and the DatePip firmware (“the device”). DatePip is a personal open-source project run by Sean Reigle (“we”, “us”). The short version: we don't collect personal information, we don't use cookies or analytics, and the device doesn't report anything to us.</p>
+
+    <h2>What the site collects</h2>
+    <p>Nothing directly. The site has no accounts, no forms, no comments, no cookies, no analytics and no advertising. All of its files (pages, fonts, images, scripts and the firmware installer) are served from datepip.com itself; the site doesn't load anything from other companies' servers.</p>
+
+    <h2>Hosting</h2>
+    <p>The site is hosted on Cloudflare. Like any web host, Cloudflare receives the technical information your browser sends when it loads a page, such as your IP address, browser type and the page requested, and uses it to deliver the site and protect it from attacks. We don't use this information to identify you, and we don't receive it in a form tied to you. Cloudflare's handling of it is described in <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.</p>
+
+    <h2>Amazon links</h2>
+    <p>Some links on the site, marked “paid link”, go to Amazon and carry our Amazon Associates ID. As an Amazon Associate I earn from qualifying purchases. Nothing from Amazon is loaded on this site and it sets no cookies; but when you follow one of those links you are on Amazon's site, Amazon may use cookies to record that you came from DatePip, and <a href="https://www.amazon.com/gp/help/customer/display.html?nodeId=GX7NJQ4ZB8MHFRNJ">Amazon's privacy notice</a> applies. Amazon reports only totals to us, such as the number of clicks and items ordered; it doesn't tell us who you are or what you bought.</p>
+
+    <h2>Installing firmware from the site</h2>
+    <p>The “Install DatePip” button uses your browser's Web Serial feature to talk to the board over USB. It runs entirely in your browser. The firmware file is downloaded from this site, and nothing about you, your computer or your board is sent back to us.</p>
+
+    <h2>What the device does</h2>
+    <ul>
+      <li><strong>Wi-Fi:</strong> it stores your Wi-Fi name and password on the board itself so it can reconnect. They never leave the board.</li>
+      <li><strong>Time:</strong> to set its clock it asks public internet time servers (pool.ntp.org, time.google.com and time.cloudflare.com) for the time, using the standard NTP protocol. Those servers see your network's public IP address, as with any internet request; no other information is sent.</li>
+      <li><strong>Printer:</strong> it talks to your label printer over Bluetooth, within your home. It remembers the printer's Bluetooth address so it can reconnect.</li>
+      <li><strong>Setup page:</strong> during setup the device creates its own private Wi-Fi network with a page at 192.168.4.1. What you type there goes only to the device.</li>
+      <li><strong>No reporting:</strong> the device has no accounts, telemetry, crash reporting or automatic updates. It never contacts us.</li>
+    </ul>
+    <p>To erase everything the device has stored, reinstall the firmware from this site and choose to erase the device when asked. To clear only the saved printer, use <strong>SETUP → Choose printer → Auto</strong>.</p>
+
+    <h2>Email</h2>
+    <p>If you email us, we receive your email address and whatever you write, and use it only to reply. We don't add you to a mailing list, and we delete correspondence when it's no longer needed.</p>
+
+    <h2>Selling and sharing</h2>
+    <p>We don't sell or share personal information, for advertising or anything else, because we don't collect it in the first place. Amazon's records of visits from our affiliate links are kept by Amazon under its own privacy notice. That includes the meanings of “sell” and “share” under the California Consumer Privacy Act.</p>
+
+    <h2>Do Not Track</h2>
+    <p>The site doesn't track visitors across sites or over time, so it behaves the same whether or not your browser sends a Do Not Track or Global Privacy Control signal.</p>
+
+    <h2>Children</h2>
+    <p>The site and device are not directed at children under 13, and we don't knowingly collect information from them.</p>
+
+    <h2>Your rights</h2>
+    <p>Depending on where you live, you may have rights to know about, correct or delete personal information held about you. Since we don't keep any beyond emails you send us, contact us at the address below and we'll delete your correspondence on request.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, we'll update this page and its effective date. If the site ever starts collecting information, this page will say so before it does.</p>
+
+    <h2>Contact</h2>
+    <p>Sean Reigle, DatePip · <a href="mailto:hello@datepip.com">hello@datepip.com</a></p>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p>DatePip™ © 2026 Sean Reigle. Free software under the <a href="/terms/#license">GNU GPL v3 or later</a>, provided without warranty.</p>
+    </div>
+    <nav aria-label="Site information">
+      <a href="/">Home</a>
+      <a href="/manual/">Manual</a>
+      <a href="/terms/">Terms of use</a>
+      <a href="mailto:hello@datepip.com">hello@datepip.com</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

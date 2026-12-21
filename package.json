@@ -1,0 +1,16 @@
+{
+  "name": "datepip",
+  "version": "4.3.4",
+  "private": true,
+  "description": "DatePip website deployment (Cloudflare Workers static assets). Revision 1.0, 2026-12-20.",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "build": "sh site/build.sh",
+    "dev": "sh site/build.sh && wrangler dev",
+    "deploy": "sh site/build.sh && wrangler deploy",
+    "check": "sh site/build.sh && wrangler deploy --dry-run"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}
