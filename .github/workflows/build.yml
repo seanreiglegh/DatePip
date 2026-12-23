@@ -59,7 +59,7 @@ jobs:
           mkdir -p out
           cp .pio/build/${{ matrix.env }}/firmware.factory.bin out/datepip-${{ matrix.env }}.factory.bin
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: datepip-${{ matrix.env }}
           path: out/
