@@ -1,6 +1,6 @@
 // =============================================================================
 //  DatePip Rev 4 — PhomemoM110.h
-//  Revision: 4.3.2
+//  Revision: 4.3.5
 //  Copyright (C) 2026 Sean Reigle
 //  SPDX-License-Identifier: GPL-3.0-or-later
 // -----------------------------------------------------------------------------
@@ -12,6 +12,8 @@
 //  page complete.
 // -----------------------------------------------------------------------------
 //  Revision history (most recent first)
+//    4.3.5 2026-12-21 Rejections expire; saved printer needs repeated failures
+//                     before it is cleared; dropLink() waits for the link to close.
 //    4.3.2 2026-12-19 GPL-3.0-or-later licence header.
 //    4.3.1 2026-12-19 Renamed DateStamp -> DatePip (header only).
 //    4.2  2026-12-19  Verify the printer (status query) before saving or
@@ -77,7 +79,8 @@ class PhomemoM110 : public LabelPrinter {
   bool verifyPrinter();
   void dropLink();
   std::vector<PrinterCandidate> scanCandidates();
-  bool isRejected(const std::string& addr) const;
+  bool isRejected(const std::string& addr);
+  void unreject(const std::string& addr);
   void reject(const std::string& addr);
 
   PrintResult sendJob(const Job& job);
@@ -100,6 +103,7 @@ class PhomemoM110 : public LabelPrinter {
   std::atomic<bool>         forgetRequested_{false};
   std::atomic<bool>         jobInFlight_{false};
   std::atomic<bool>         disconnected_{false};
+  std::atomic<bool>         linkClosed_{true};    // set by the disconnect callback
 
   std::atomic<bool>         scanRequested_{false};
   std::atomic<bool>         scanning_{false};
@@ -111,9 +115,14 @@ class PhomemoM110 : public LabelPrinter {
   std::atomic<uint32_t>     selectGen_{0};
   std::atomic<SelectResult> selectResult_{SelectResult::None};
 
-  std::vector<std::string>  rejected_;   // devices that failed verification (task only)
+  struct Rejected {
+    std::string addr;
+    uint32_t    atMs;
+  };
+  std::vector<Rejected>     rejected_;   // devices that failed verification (task only)
 
   uint32_t nextAttemptMs_     = 0;
   uint32_t backoffMs_         = 2000;
-  uint8_t  savedAddrFailures_ = 0;
+  uint8_t  savedAddrFailures_ = 0;   // could not connect
+  uint8_t  savedVerifyFails_  = 0;   // connected, but did not answer as a printer
 };

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # =============================================================================
 #  DatePip case — Freenove FNK0104B (ES3C28P) 2.8" ESP32-S3 display
-#  Revision: 1.7
+#  Revision: 1.8
 #  Copyright (C) 2026 Sean Reigle
 #  SPDX-License-Identifier: GPL-3.0-or-later
 # -----------------------------------------------------------------------------
@@ -17,8 +17,8 @@
 #  Hardware: 4 x M3 x 12 mm self-tapping screws, socket-cap (head 5.5 x 3.0)
 #  or pan head (5.6 x 2.4). They go in from the back, through the back shell
 #  standoffs and the board's corner holes, and self-tap into the bezel
-#  bosses, clamping the board between the two parts. The 3.3 mm recesses put
-#  a socket-cap head 0.3 mm below the back face (a pan head 0.9 mm).
+#  bosses, clamping the board between the two parts. The 3.2 mm recesses put
+#  a socket-cap head 0.2 mm below the back face (a pan head 0.8 mm).
 #
 #  Joint: the bezel's inner half-wall stands LIP_H above its outer half-wall,
 #  and the back shell's outer half-wall drops down over it (lid-on-box step),
@@ -44,6 +44,14 @@
 #  face of the case, increasing towards the back.
 # -----------------------------------------------------------------------------
 #  Revision history (most recent first)
+#    1.8  2026-12-22  FIX: a screw post broke off while a print was being
+#                     cleaned. The 1.7 recess (r3.2) was wider than the post
+#                     (r3.0), so each post hung on a 0.5 mm ring. Posts are now
+#                     r4.4, joined to both walls at the corner, and solid
+#                     around the recess. The recess ceiling is stepped so it
+#                     prints as short bridges instead of loops in mid-air
+#                     (the "strings"). Recess 3.3 -> 3.2 mm, a whole number of
+#                     0.2 mm layers.
 #    1.7  2026-12-20  Socket-cap screws sit flush: recess 2.8 -> 3.3 mm deep;
 #                     standoff collar r3.9 x 0.8 mm under the floor keeps the
 #                     recess closed. Screw grip in the bezel 4.5 -> 5.0 mm.
@@ -107,20 +115,22 @@ Z_BACK = Z_FLOOR + FLOOR               # 16.9 back face
 BOSS_R = 2.7       # fits the 5.6 mm hole pads, clears the glass (starts y 8.22)
 PILOT_R = 1.3      # M3 self-tapping into PLA/PETG
 PILOT_STOP = 0.8   # leave this much plate in front of the pilot hole
-STANDOFF_R = 3.0
 SCREW_CLR_R = 1.7
 SCREW_LEN = 12.0   # M3 x 12; socket cap (ISO 4762 head 5.5 x 3.0) or pan (ISO 7045 5.6 x 2.4)
-CBORE_R, CBORE_D = 3.2, 3.3
-# The recess goes below the floor, so each standoff gets a wider collar under
-# the floor that keeps solid plastic all round and under the head.
-COLLAR_R, COLLAR_H = 3.9, 0.8
+CBORE_R, CBORE_D = 3.2, 3.2
+LAYER = 0.2        # print layer height the recess and its bridging steps are cut for
+# Screw posts. The board has no parts within 4.7 mm of a hole centre (datasheet
+# figure 5.1). Slim next to the board, then a 45 degree flare to full width.
+POST_R = 4.4       # reaches the cavity walls (hole centre is 4.4 mm from both)
+POST_TIP_R = 3.4
+POST_TIP_H = 1.5
 
 LIP_H = 1.5        # height of the locating step
 LIP_SPLIT = WALL / 2   # the step sits this far out from the cavity wall (half the wall)
 LIP_FIT = 0.15     # total radial play in the step
 
 TEXT_DEPTH = 0.6
-CASE_REV = "1.7"
+CASE_REV = "1.8"
 
 USB_W, USB_H, USB_ZC = 13.5, 7.8, Z_PCB_B + 1.6
 BUTTON_HOLE_R = 2.5
@@ -226,10 +236,26 @@ def back_shell():
     part += slab(rrect(OUT_X0, OUT_Y0, OUT_W, OUT_H, OUT_R) - ring_cs(skirt_in), z_skirt, z0 + EPS)
 
     for (hx, hy) in HOLES:
-        part += cyl(hx, hy, STANDOFF_R, Z_PCB_B, Z_FLOOR + EPS)
-        part += cyl(hx, hy, COLLAR_R, Z_FLOOR - COLLAR_H, Z_FLOOR + EPS)
-        part -= cyl(hx, hy, SCREW_CLR_R, Z_PCB_B - EPS, Z_BACK + EPS)
-        part -= cyl(hx, hy, CBORE_R, Z_BACK - CBORE_D, Z_BACK + EPS)
+        z_flare = Z_PCB_B + POST_TIP_H
+        z_full = z_flare + (POST_R - POST_TIP_R)
+        part += cyl(hx, hy, POST_TIP_R, Z_PCB_B, Z_FLOOR + EPS)
+        part += Manifold.cylinder(z_full - z_flare, POST_TIP_R, POST_R, 96).translate((hx, hy, z_flare))
+        part += cyl(hx, hy, POST_R, z_full, Z_FLOOR + EPS)
+        # Fill between the post and the case corner, so both walls hold it.
+        x0, x1 = (-CLR - EPS, hx) if hx < PCB_W / 2 else (hx, PCB_W + CLR + EPS)
+        y0, y1 = (-CLR - EPS, hy) if hy < PCB_H / 2 else (hy, PCB_H + CLR + EPS)
+        part += box(x0, y0, z_flare, x1, y1, Z_FLOOR + EPS) ^ slab(
+            rrect(OUT_X0, OUT_Y0, OUT_W, OUT_H, OUT_R), z_flare - 1, Z_FLOOR + 1)
+
+        # Hole and recess. Printed outside face down, the recess ceiling would
+        # be a ring in mid-air. Two extra steps, one layer each, let it bridge:
+        # first a slot (bridges run one way), then a square (the other way).
+        z_c = Z_BACK - CBORE_D
+        r = SCREW_CLR_R
+        part -= cyl(hx, hy, r, Z_PCB_B - EPS, Z_BACK + EPS)
+        part -= cyl(hx, hy, CBORE_R, z_c, Z_BACK + EPS)
+        part -= cyl(hx, hy, CBORE_R, z_c - LAYER, z_c + EPS) ^ box(hx - r, hy - 9, z_c - 1, hx + r, hy + 9, z_c + 1)
+        part -= box(hx - r, hy - r, z_c - 2 * LAYER, hx + r, hy + r, z_c + EPS)
 
     for (bx, by) in BUTTONS.values():
         part -= cyl(bx, by, BUTTON_HOLE_R, Z_FLOOR - EPS, Z_BACK + EPS)

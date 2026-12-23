@@ -1,6 +1,6 @@
 // =============================================================================
 //  DatePip Rev 4 — Config.h
-//  Revision: 4.3.4
+//  Revision: 4.3.5
 //  Copyright (C) 2026 Sean Reigle
 //  SPDX-License-Identifier: GPL-3.0-or-later
 //  Targets:  Freenove FNK0104B (ESP32-S3, 2.8" IPS, capacitive)   [default]
@@ -16,6 +16,7 @@
 //  Define one of them yourself to override.
 // -----------------------------------------------------------------------------
 //  Revision history (most recent first)
+//    4.3.5 2026-12-21 Firmware 4.3.5. Added kPortalRetryMs.
 //    4.3.4 2026-12-20 Firmware 4.3.4.
 //    4.3.3 2026-12-20 Firmware 4.3.3. kUseByButtons = 2 (third quick button
 //                     replaced by PICK DATE; its NVS slot is kept, unused).
@@ -34,7 +35,7 @@
 
 #include <Arduino.h>
 
-#define DS_FW_VERSION "4.3.4"
+#define DS_FW_VERSION "4.3.5"
 
 #if !defined(DS_BOARD_FNK0104B) && !defined(DS_BOARD_CYD)
   #if defined(CONFIG_IDF_TARGET_ESP32S3)
@@ -93,6 +94,7 @@ constexpr char     kNtp1[]               = "pool.ntp.org";
 constexpr char     kNtp2[]               = "time.google.com";
 constexpr char     kNtp3[]               = "time.cloudflare.com";
 constexpr uint32_t kWifiConnectTimeoutMs = 25000;
+constexpr uint32_t kPortalRetryMs        = 180000;  // unused setup screen: restart and retry saved Wi-Fi
 constexpr time_t   kMinValidEpoch        = 1767225600;  // 2026-01-01 UTC
 
 // ---- Status LED -------------------------------------------------------------

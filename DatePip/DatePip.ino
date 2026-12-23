@@ -1,9 +1,9 @@
 // =============================================================================
 //  DatePip — one-touch date and use-by label printer
-//  Revision: 4.3.4
+//  Revision: 4.3.5
 //  Copyright (C) 2026 Sean Reigle
 //  SPDX-License-Identifier: GPL-3.0-or-later
-//  Firmware: 4.3.4
+//  Firmware: 4.3.5
 // -----------------------------------------------------------------------------
 //  Hardware (board is chosen automatically from the target chip, Config.h)
 //    - Freenove FNK0104B: ESP32-S3, 2.8" 240x320 IPS, FT6336U capacitive
@@ -34,6 +34,11 @@
 //    Lcd.h / Ui.*        display, touch and screens
 // -----------------------------------------------------------------------------
 //  Configuration / revision history (most recent first)
+//    4.3.5 2026-12-21 FIX: a Bluetooth dropout no longer makes DatePip forget the
+//                     printer; Choose printer waits for the old link to close;
+//                     unused setup screen retries saved Wi-Fi after 3 minutes;
+//                     "+1 day" wording; unique setup network name; Pick a date
+//                     follows midnight; every idle screen returns home and dims.
 //    4.3.4 2026-12-20 Firmware version shown next to "DatePip" on the home
 //                     screen.
 //    4.3.3 2026-12-20 "DatePip" shown in teal on the home screen footer when

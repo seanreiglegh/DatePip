@@ -1,6 +1,6 @@
 // =============================================================================
 //  DatePip Rev 4 — PhomemoM110.cpp
-//  Revision: 4.3.2
+//  Revision: 4.3.5
 //  Copyright (C) 2026 Sean Reigle
 //  SPDX-License-Identifier: GPL-3.0-or-later
 // -----------------------------------------------------------------------------
@@ -24,6 +24,16 @@
 //  1A 0B B8 when the job is cancelled (phomymo waitForPrintComplete).
 // -----------------------------------------------------------------------------
 //  Revision history (most recent first)
+//    4.3.5 2026-12-21 FIX: a link lost during the status query counted as "not a
+//                     printer", which cleared the saved printer and skipped it
+//                     until reboot. A lost link is now NoConnect; the saved
+//                     printer is cleared only after 3 failed checks in a row on
+//                     a live link; rejections expire after 10 minutes and Auto
+//                     clears them.
+//                     FIX: wait for a disconnect to finish before connecting
+//                     again (NimBLE refuses a connect until then), so choosing a
+//                     printer while another is connected works first time.
+//                     The saved address is retried after each fruitless scan.
 //    4.3.2 2026-12-19 GPL-3.0-or-later licence header.
 //    4.3.1 2026-12-19 Renamed to DatePip (BLE host name "DatePip").
 //    4.3  2026-12-19  Scan list keeps up to 20 devices (Choose printer scrolls).
@@ -52,6 +62,9 @@ namespace {
 
 constexpr uint32_t kMaxBackoffMs     = 30000;
 constexpr uint8_t  kSavedAddrTries   = 3;
+constexpr uint8_t  kSavedVerifyTries = 3;
+constexpr uint32_t kRejectForMs      = 10UL * 60UL * 1000UL;
+constexpr uint32_t kDisconnectWaitMs = 2000;
 constexpr uint8_t  kMaxAutoProbes    = 3;
 constexpr size_t   kMaxCandidates    = 20;
 constexpr size_t   kMaxRejected      = 16;
@@ -163,6 +176,7 @@ void PhomemoM110::select(const PrinterCandidate& c) {
 
 void PhomemoM110::onBleDisconnect(int reason) {
   disconnected_ = true;
+  linkClosed_   = true;
   Serial.printf("[m110] disconnected, reason %d\n", reason);
 }
 
@@ -185,19 +199,37 @@ bool PhomemoM110::linkUp() const {
 
 void PhomemoM110::dropLink() {
   tx_ = nullptr;
-  if (client_ && client_->isConnected()) client_->disconnect();
+  if (!client_ || !client_->isConnected()) return;
+  linkClosed_ = false;
+  if (!client_->disconnect()) return;
+  // disconnect() only starts the process, and NimBLE rejects connect() until
+  // it is complete.
+  const uint32_t start = millis();
+  while (!linkClosed_.load() && millis() - start < kDisconnectWaitMs) vTaskDelay(pdMS_TO_TICKS(10));
+  vTaskDelay(pdMS_TO_TICKS(30));  // the callback runs just before NimBLE updates its own state
 }
 
-bool PhomemoM110::isRejected(const std::string& addr) const {
+void PhomemoM110::unreject(const std::string& addr) {
   const std::string a = upper(addr);
-  return std::find(rejected_.begin(), rejected_.end(), a) != rejected_.end();
+  rejected_.erase(std::remove_if(rejected_.begin(), rejected_.end(),
+                                 [&a](const Rejected& r) { return r.addr == a; }),
+                  rejected_.end());
+}
+
+bool PhomemoM110::isRejected(const std::string& addr) {
+  const uint32_t now = millis();
+  rejected_.erase(std::remove_if(rejected_.begin(), rejected_.end(),
+                                 [now](const Rejected& r) { return now - r.atMs > kRejectForMs; }),
+                  rejected_.end());
+  const std::string a = upper(addr);
+  return std::any_of(rejected_.begin(), rejected_.end(), [&a](const Rejected& r) { return r.addr == a; });
 }
 
 void PhomemoM110::reject(const std::string& addr) {
   const std::string a = upper(addr);
   if (isRejected(a)) return;
   if (rejected_.size() >= kMaxRejected) rejected_.erase(rejected_.begin());
-  rejected_.push_back(a);
+  rejected_.push_back({a, millis()});
 }
 
 void PhomemoM110::taskLoop() {
@@ -206,7 +238,9 @@ void PhomemoM110::taskLoop() {
       Serial.println("[m110] forgetting saved printer");
       dropLink();
       settings::clearPrinter();
+      rejected_.clear();
       savedAddrFailures_ = 0;
+      savedVerifyFails_  = 0;
       backoffMs_         = 2000;
       nextAttemptMs_     = millis();
     }
@@ -234,13 +268,14 @@ void PhomemoM110::taskLoop() {
       const PrinterCandidate c = selection_;
       xSemaphoreGive(mutex_);
       const std::string addr = upper(c.addr);
-      rejected_.erase(std::remove(rejected_.begin(), rejected_.end(), addr), rejected_.end());
+      unreject(addr);
       dropLink();
       state_ = PrinterState::Connecting;
       const Attempt r = tryDevice(NimBLEAddress(addr, c.addrType));
       if (r == Attempt::Ok) {
         settings::savePrinter(String(addr.c_str()), c.addrType);
         savedAddrFailures_ = 0;
+        savedVerifyFails_  = 0;
         state_         = PrinterState::Ready;
         selectResult_  = SelectResult::Verified;
         Serial.printf("[m110] selected and verified %s\n", addr.c_str());
@@ -381,16 +416,17 @@ PhomemoM110::Attempt PhomemoM110::tryDevice(const NimBLEAddress& addr) {
     client_->setClientCallbacks(g_callbacks, false);
     client_->setConnectTimeout(cfg::kBleConnectTimeoutMs);
   }
-  tx_ = nullptr;
-  if (client_->isConnected()) client_->disconnect();
+  dropLink();
   disconnected_ = false;
 
   Serial.printf("[m110] trying %s (type %u)\n", addr.toString().c_str(), addr.getType());
   if (!client_->connect(addr, true, false, true)) return Attempt::NoConnect;
   if (!bindCharacteristics() || !verifyPrinter()) {
-    tx_ = nullptr;
-    client_->disconnect();
-    return Attempt::NotPrinter;
+    // Only a device that stayed connected can be judged "not a printer".
+    const bool lost = disconnected_.load() || !client_->isConnected();
+    if (lost) Serial.println("[m110] link lost during the check - will retry");
+    dropLink();
+    return lost ? Attempt::NoConnect : Attempt::NotPrinter;
   }
   return Attempt::Ok;
 }
@@ -413,11 +449,14 @@ bool PhomemoM110::connectPrinter() {
       const Attempt r = tryDevice(NimBLEAddress(addr, types[i]));
       if (r == Attempt::Ok) {
         savedAddrFailures_ = 0;
+        savedVerifyFails_  = 0;
         if (types[i] != s.printerAddrType) settings::savePrinter(s.printerAddr, types[i]);
         Serial.printf("[m110] connected to saved printer %s\n", addr.c_str());
         return true;
       }
       if (r == Attempt::NotPrinter) {
+        if (++savedVerifyFails_ < kSavedVerifyTries) return false;  // keep it and try again
+        savedVerifyFails_ = 0;
         Serial.printf("[m110] saved device %s is not a Phomemo printer - clearing it\n", addr.c_str());
         reject(addr);
         settings::clearPrinter();
@@ -439,11 +478,13 @@ bool PhomemoM110::connectPrinter() {
     if (r == Attempt::Ok) {
       settings::savePrinter(String(c.addr), c.addrType);
       savedAddrFailures_ = 0;
+      savedVerifyFails_  = 0;
       Serial.printf("[m110] found and verified %s '%s'\n", c.addr, c.name);
       return true;
     }
     if (r == Attempt::NotPrinter) reject(c.addr);
   }
+  savedAddrFailures_ = 0;  // nothing found: go back to the saved address, if any
   return false;
 }
 

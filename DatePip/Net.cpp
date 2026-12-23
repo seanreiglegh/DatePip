@@ -1,6 +1,6 @@
 // =============================================================================
 //  DatePip Rev 4 — Net.cpp
-//  Revision: 4.3.3
+//  Revision: 4.3.5
 //  Copyright (C) 2026 Sean Reigle
 //  SPDX-License-Identifier: GPL-3.0-or-later
 // -----------------------------------------------------------------------------
@@ -8,6 +8,11 @@
 //  file never calls WiFi.setSleep(false).
 // -----------------------------------------------------------------------------
 //  Revision history (most recent first)
+//    4.3.5 2026-12-21 FIX: after a power cut the setup screen could stay up for
+//                     good if the router was slow to return. With Wi-Fi saved and
+//                     no phone joined, restart and retry after kPortalRetryMs.
+//                     FIX: setup network suffix used the vendor half of the MAC,
+//                     so boards could share a name; now the last two bytes.
 //    4.3.3 2026-12-20 Setup page shows cfg::kUseByButtons use-by fields (2);
 //                     slots beyond that keep their saved value.
 //    4.3.2 2026-12-19 GPL-3.0-or-later licence header.
@@ -33,6 +38,7 @@ net::Mode g_mode = net::Mode::Off;
 uint32_t  g_connectStartMs = 0;
 bool      g_everConnected  = false;
 uint32_t  g_restartAtMs    = 0;
+uint32_t  g_portalActiveMs = 0;   // last time a phone was joined to the portal
 
 String g_apSsid;
 String g_apPass;
@@ -224,8 +230,11 @@ void startPortal(const char* reason) {
   WiFi.mode(WIFI_AP_STA);
   scanNetworks();
 
+  // getEfuseMac() holds the MAC with its first byte lowest, so the device-
+  // specific end of the address is in bits 32..47.
+  const uint64_t mac = ESP.getEfuseMac();
   char suffix[5];
-  snprintf(suffix, sizeof(suffix), "%04X", unsigned(ESP.getEfuseMac() & 0xFFFF));
+  snprintf(suffix, sizeof(suffix), "%02X%02X", unsigned((mac >> 32) & 0xFF), unsigned((mac >> 40) & 0xFF));
   g_apSsid = String(cfg::kApSsidPrefix) + suffix;
   char pw[9];
   snprintf(pw, sizeof(pw), "%08lu", (unsigned long)(esp_random() % 100000000UL));
@@ -246,6 +255,7 @@ void startPortal(const char* reason) {
     g_web->onNotFound(handleRedirect);
   }
   g_web->begin();
+  g_portalActiveMs = millis();
   g_mode = Mode::Portal;
   Serial.printf("[net] portal %s up at %s\n", g_apSsid.c_str(), WiFi.softAPIP().toString().c_str());
 }
@@ -258,7 +268,7 @@ void loop() {
         g_everConnected = true;
         Serial.printf("[net] online %s\n", WiFi.localIP().toString().c_str());
       } else if (!g_everConnected && millis() - g_connectStartMs > cfg::kWifiConnectTimeoutMs) {
-        startPortal("Could not join saved Wi-Fi");
+        startPortal("No Wi-Fi. Will retry soon.");
       }
       break;
     case Mode::Online:
@@ -268,6 +278,11 @@ void loop() {
       g_dns->processNextRequest();
       g_web->handleClient();
       if (g_restartAtMs && int32_t(millis() - g_restartAtMs) >= 0) ESP.restart();
+      if (WiFi.softAPgetStationNum() > 0) g_portalActiveMs = millis();
+      if (!g_restartAtMs && settings::hasWifi() && millis() - g_portalActiveMs > cfg::kPortalRetryMs) {
+        Serial.println("[net] portal unused, restarting to retry saved Wi-Fi");
+        ESP.restart();
+      }
       break;
     case Mode::Off:
       break;

@@ -1,6 +1,6 @@
 // =============================================================================
 //  DatePip Rev 4 — Label.cpp
-//  Revision: 4.3.2
+//  Revision: 4.3.5
 //  Copyright (C) 2026 Sean Reigle
 //  SPDX-License-Identifier: GPL-3.0-or-later
 // -----------------------------------------------------------------------------
@@ -11,6 +11,7 @@
 //  packing is an exact white / not-white test with no dithering.
 // -----------------------------------------------------------------------------
 //  Revision history (most recent first)
+//    4.3.5 2026-12-21 "+1 day" instead of "+1 days".
 //    4.3.2 2026-12-19 GPL-3.0-or-later licence header.
 //    4.3.1 2026-12-19 Renamed DateStamp -> DatePip (header only).
 //    4.3  2026-12-19  Removed the printed border from both layouts.
@@ -115,7 +116,7 @@ void render(const LabelSpec& spec) {
   formatShort(useBy, buf, sizeof(buf));
   drawFit(&fonts::FreeSansBold24pt7b, buf, 152, TFT_BLACK);
 
-  snprintf(buf, sizeof(buf), "+%u days", unsigned(spec.useByDays));
+  snprintf(buf, sizeof(buf), "+%u %s", unsigned(spec.useByDays), spec.useByDays == 1 ? "day" : "days");
   drawFit(&fonts::FreeSans9pt7b, buf, 208, TFT_BLACK);
 }
 

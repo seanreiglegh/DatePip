@@ -1,9 +1,19 @@
 {
   "name": "DatePip",
-  "version": "4.3.4",
+  "version": "4.3.5",
   "new_install_prompt_erase": true,
   "builds": [
-    { "chipFamily": "ESP32-S3", "parts": [ { "path": "datepip-fnk0104b.bin", "offset": 0 } ] },
-    { "chipFamily": "ESP32",    "parts": [ { "path": "datepip-cyd.bin",      "offset": 0 } ] }
+    { "chipFamily": "ESP32-S3", "parts": [
+        { "path": "datepip-fnk0104b-boot.bin",  "offset": 0 },
+        { "path": "datepip-fnk0104b-parts.bin", "offset": 32768 },
+        { "path": "datepip-fnk0104b-ota.bin",   "offset": 57344 },
+        { "path": "datepip-fnk0104b-app.bin",   "offset": 65536 }
+      ] },
+    { "chipFamily": "ESP32", "parts": [
+        { "path": "datepip-cyd-boot.bin",  "offset": 0 },
+        { "path": "datepip-cyd-parts.bin", "offset": 32768 },
+        { "path": "datepip-cyd-ota.bin",   "offset": 57344 },
+        { "path": "datepip-cyd-app.bin",   "offset": 65536 }
+      ] }
   ]
 }

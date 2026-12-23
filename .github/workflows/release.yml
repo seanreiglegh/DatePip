@@ -1,16 +1,17 @@
 # DatePip — release
-# Revision: 1.0
+# Revision: 1.1
 # Copyright (C) 2026 Sean Reigle
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Pushing a tag like v4.3.4 builds both firmware images from that tag and
+# Pushing a tag like v4.3.5 builds both firmware images from that tag and
 # publishes a GitHub release with them, the three case STLs and the manual.
 # The tag must match DS_FW_VERSION in DatePip/Config.h or the job stops.
 #
-#   git tag v4.3.4
-#   git push origin v4.3.4
+#   git tag v4.3.5
+#   git push origin v4.3.5
 #
 # Revision history (most recent first)
+#   1.1  2026-12-21  Also publishes .update.bin files (keep settings).
 #   1.0  2026-12-20  Initial version.
 name: Release
 
@@ -61,6 +62,8 @@ jobs:
           mkdir -p out
           cp .pio/build/fnk0104b/firmware.factory.bin "out/datepip-fnk0104b-${VERSION}.factory.bin"
           cp .pio/build/cyd/firmware.factory.bin      "out/datepip-cyd-${VERSION}.factory.bin"
+          cp .pio/build/fnk0104b/firmware.bin "out/datepip-fnk0104b-${VERSION}.update.bin"
+          cp .pio/build/cyd/firmware.bin      "out/datepip-cyd-${VERSION}.update.bin"
           cp case/datepip_*.stl out/
           cp "DatePip User Manual.html" "out/DatePip-User-Manual-${VERSION}.html"
           (cd out && sha256sum * > SHA256SUMS.txt)
@@ -72,4 +75,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" out/* \
             --repo "$GITHUB_REPOSITORY" \
             --title "DatePip $VERSION" \
-            --notes "Firmware $VERSION for the Freenove FNK0104B and the CYD board, case STL files and the user manual. Easiest install: https://datepip.com/#flash (Chrome or Edge). Flash a .factory.bin at 0x0 to install by hand. Checksums are in SHA256SUMS.txt."
+            --notes "Firmware $VERSION for the Freenove FNK0104B and the CYD board, case STL files and the user manual. Easiest install: https://datepip.com/#flash (Chrome or Edge). By hand: flash .factory.bin at 0x0 for a first install (clears settings), or .update.bin at 0x10000 to update and keep settings. Checksums are in SHA256SUMS.txt."

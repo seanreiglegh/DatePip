@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <!--
   DatePip website — index.html
-  Revision: 1.3
+  Revision: 1.5
   Copyright (C) 2026 Sean Reigle
   SPDX-License-Identifier: GPL-3.0-or-later
 
   Revision history (most recent first)
+    1.5  2026-12-22  Screws link changed to the kit used in the test build.
+    1.4  2026-12-21  Firmware 4.3.5; update downloads that keep settings.
     1.3  2026-12-20  GitHub link replaces "coming soon"; home-screen alt text
                      mentions the version number.
     1.2  2026-12-20  Amazon link for the screws; socket-cap or pan head (case 1.7).
@@ -123,7 +125,7 @@
         <tr><td>Label printer</td><td>Phomemo M110, Bluetooth. <a href="https://link.amazon/B06xcBLSr" rel="sponsored noopener" target="_blank">View on Amazon</a> (paid link)</td></tr>
         <tr><td>Labels</td><td>40 × 30 mm thermal labels with gaps, made for the M110. <a href="https://link.amazon/B05l8mbPX" rel="sponsored noopener" target="_blank">View on Amazon</a> (paid link)</td></tr>
         <tr><td>Power</td><td>A USB-C data cable and any 5 V USB phone charger.</td></tr>
-        <tr><td>Screws</td><td>4 × M3 × 12 mm self-tapping screws, socket-cap or pan head. They cut their own thread into the case. <a href="https://link.amazon/B07mxWPp4" rel="sponsored noopener" target="_blank">View on Amazon</a> (paid link)</td></tr>
+        <tr><td>Screws</td><td>4 × M3 × 12 mm self-tapping screws, socket-cap or pan head. They cut their own thread into the case. <a href="https://link.amazon/B0hpiP062" rel="sponsored noopener" target="_blank">View on Amazon</a> (paid link)</td></tr>
         <tr><td>Case</td><td>Three printed parts: bezel, back shell and stand. PLA or PETG, no supports. See <a href="#case">Case</a>.</td></tr>
       </tbody>
     </table>
@@ -144,11 +146,11 @@
     </ol>
     <div class="flash-box">
       <esp-web-install-button manifest="/firmware/manifest.json">
-        <button slot="activate" class="button" type="button">Install DatePip <span data-fw-version>4.3.4</span></button>
+        <button slot="activate" class="button" type="button">Install DatePip <span data-fw-version>4.3.5</span></button>
         <span slot="unsupported" class="nosupport">Installing from the browser needs Chrome or Edge on a computer. Use one of those, or download the firmware below and flash it with esptool.</span>
         <span slot="not-allowed" class="nosupport">Installing from the browser only works over a secure (https) connection.</span>
       </esp-web-install-button>
-      <p>Updating an existing DatePip? Choose not to erase the device and your Wi-Fi, printer and settings are kept. The installer runs entirely in your browser: it talks to the board over USB and sends nothing to us.</p>
+      <p>Updating an existing DatePip? Leave “Erase device” unticked and your Wi-Fi, printer and settings are kept. The installer runs entirely in your browser: it talks to the board over USB and sends nothing to us.</p>
     </div>
   </div>
 </section>
@@ -186,8 +188,10 @@
     <h2 id="dl-title">Downloads</h2>
     <ul class="files">
       <li><a href="/manual/">User manual</a><span>Read online or save the page</span></li>
-      <li><a href="/dl/datepip-fnk0104b-4.3.4.factory.bin" download>datepip-fnk0104b-4.3.4.factory.bin</a><span>Firmware, Freenove board, flash at 0x0</span></li>
-      <li><a href="/dl/datepip-cyd-4.3.4.factory.bin" download>datepip-cyd-4.3.4.factory.bin</a><span>Firmware, CYD board, flash at 0x0</span></li>
+      <li><a href="/dl/datepip-fnk0104b-4.3.5.factory.bin" download>datepip-fnk0104b-4.3.5.factory.bin</a><span>Freenove board, full install at 0x0 (clears settings)</span></li>
+      <li><a href="/dl/datepip-fnk0104b-4.3.5.update.bin" download>datepip-fnk0104b-4.3.5.update.bin</a><span>Freenove board, update at 0x10000 (keeps settings)</span></li>
+      <li><a href="/dl/datepip-cyd-4.3.5.factory.bin" download>datepip-cyd-4.3.5.factory.bin</a><span>CYD board, full install at 0x0 (clears settings)</span></li>
+      <li><a href="/dl/datepip-cyd-4.3.5.update.bin" download>datepip-cyd-4.3.5.update.bin</a><span>CYD board, update at 0x10000 (keeps settings)</span></li>
       <li><a href="/dl/datepip_bezel.stl" download>datepip_bezel.stl</a><span>Case: bezel</span></li>
       <li><a href="/dl/datepip_back.stl" download>datepip_back.stl</a><span>Case: back shell</span></li>
       <li><a href="/dl/datepip_stand.stl" download>datepip_stand.stl</a><span>Case: stand</span></li>

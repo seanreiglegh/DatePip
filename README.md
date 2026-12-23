@@ -2,7 +2,7 @@
 
 [![Build firmware](https://github.com/seanreiglegh/DatePip/actions/workflows/build.yml/badge.svg)](https://github.com/seanreiglegh/DatePip/actions/workflows/build.yml) · Website: https://datepip.com · Source: https://github.com/seanreiglegh/DatePip
 
-Revision: 4.3.4  ·  Firmware 4.3.4  ·  2026-12-20
+Revision: 4.3.5  ·  Firmware 4.3.5  ·  2026-12-21
 
 A touchscreen date label printer. Tap **TODAY** to print today's date, tap one of the two **+N days** buttons to print a use-by label, or tap **PICK DATE** to choose any number of days (0–90) with − and +. Labels print on a Phomemo M110 over Bluetooth LE, on 40 × 30 mm labels.
 
@@ -17,7 +17,7 @@ A touchscreen date label printer. Tap **TODAY** to print today's date, tap one o
 
 - **Source:** the time comes from internet time servers (NTP) over Wi-Fi. The firmware asks `pool.ntp.org`, `time.google.com` and `time.cloudflare.com`, then rechecks every 3 hours (the Arduino-ESP32 core's default).
 - **Time zone:** your time zone and daylight-saving rules come from the POSIX time-zone string set in the setup portal. The default is US Pacific, `PST8PDT,M3.2.0,M11.1.0`, so the date changes at local midnight and DST is handled automatically.
-- **Before the clock is set:** the print buttons stay grey and show *Waiting for network time*, so a label can't print with a wrong date.
+- **Before the clock is set:** the print buttons stay grey and show *Waiting for time*, so a label can't print with a wrong date.
 - **No backup clock:** neither board has a battery-backed clock. After a power cut, the device needs Wi-Fi again before it can print. If your Wi-Fi is unreliable, a DS3231 clock module could be added on the Freenove's I2C connector, but this firmware doesn't support one yet.
 
 ## Hardware
@@ -35,12 +35,19 @@ No wiring is needed.
 
 ## Build and flash
 
+### Easiest: from the browser
+Open https://datepip.com/#flash in Chrome or Edge on a computer. To update and keep your settings, leave **Erase device** unticked.
+
 ### Option A: prebuilt binary (Freenove)
-`firmware/datepip-fnk0104b-4.3.4.factory.bin` contains everything. Flash it at `0x0`:
+**First install.** `firmware/datepip-fnk0104b-4.3.5.factory.bin` contains everything. Flash it at `0x0`. This clears any saved Wi-Fi, printer and settings:
 ```
-esptool.py --chip esp32s3 write_flash 0x0 datepip-fnk0104b-4.3.4.factory.bin
+esptool.py --chip esp32s3 write_flash 0x0 datepip-fnk0104b-4.3.5.factory.bin
 ```
-If the port doesn't appear, hold **BOOT**, tap **RESET**, then release **BOOT**. For a CYD, use `firmware/datepip-cyd-4.3.4.factory.bin` with `--chip esp32`.
+**Update.** To keep your settings, flash only the application, at `0x10000`:
+```
+esptool.py --chip esp32s3 write_flash 0x10000 datepip-fnk0104b-4.3.5.update.bin
+```
+If the port doesn't appear, hold **BOOT**, tap **RESET**, then release **BOOT**. For a CYD, use the `datepip-cyd` files with `--chip esp32`.
 
 ### Option B: PlatformIO
 ```
@@ -74,8 +81,9 @@ The default 1.2 MB app partition is too small on both boards.
 - **+3 / +5 days**: prints a use-by label. Change the two values in the setup portal.
 - **SETUP**: darkness (1–15), test print, Choose printer (the list scrolls through up to 20 devices with ▲ / ▼), Wi-Fi setup, restart (Calibrate on a CYD), and flip screen 180°.
 - **Printed** appears only when the printer reports the page complete (`1A 0F 0C`). Otherwise you see **Sent, not confirmed**, **Printer cancelled the job**, or **Print failed**.
-- LED: blue while printing, green when a label prints, red when a print fails.
-- The screen dims after 5 minutes. The first touch only wakes it; it doesn't press a button.
+- LED: blue while printing, green when a label prints, yellow when it was sent but not confirmed, red when a print fails.
+- After 5 idle minutes the device returns to the home screen and dims. The first touch only wakes it; it doesn't press a button.
+- If the saved Wi-Fi can't be joined at start-up, the setup screen opens. If no phone joins it, the device restarts every 3 minutes to try the saved Wi-Fi again.
 
 ## Day-one test plan
 
@@ -106,11 +114,11 @@ Files in `case/`: `datepip_bezel.stl`, `datepip_back.stl`, `datepip_stand.stl`, 
 - **Assembly.** Board face-down into the bezel, back shell on top, 4 × M3 × 12 mm self-tapping screws, socket-cap or pan head, from the back (they self-tap into the bezel bosses; the heads sit just below the surface). A 1.5 mm stepped lip lines the two halves up and closes the seam, so the back shell drops into place before you screw it. USB-C exits the bottom edge; BOOT and RESET are reachable through two holes in the back.
 - **Stand.** Holds the case at 20° in landscape. If the picture is upside down, use **Setup → Flip screen**.
 - **Lettering.** "DatePip" is recessed into the front of the stand; "datepip.com" and the case revision are on the back.
-- **Not yet printed.** Clearances are 0.4 mm and the BOOT/RESET hole position was corrected by 1 mm after a test print; holes are ⌀5.
+- **Tight parts.** Board clearance is 0.4 mm. If a part is tight, sand it; don't scale it, because scaling changes the lip joint. The BOOT/RESET holes (⌀5) were moved 1 mm after a test print.
 
 ## Design notes
 
-- **Printer identification (4.2).** Auto-discovery only connects to devices whose name looks like a Phomemo printer (M110/M120/M200/M220/M221/M02, "Phomemo", or a Q-serial). Every device must offer characteristics `FF02` (write) and `FF03` (notify) and answer `1F 11 08` or `1F 11 07` with a frame starting `1A` before it is used or saved. A saved device that fails this check is cleared, and rejected devices are skipped until reboot. The query and reply formats come from phomymo.
+- **Printer identification (4.2).** Auto-discovery only connects to devices whose name looks like a Phomemo printer (M110/M120/M200/M220/M221/M02, "Phomemo", or a Q-serial). Every device must offer characteristics `FF02` (write) and `FF03` (notify) and answer `1F 11 08` or `1F 11 07` with a frame starting `1A` before it is used or saved. A link that drops during the check is retried, not judged. A saved device is cleared only after failing three checks in a row; other devices that fail are skipped for 10 minutes. The query and reply formats come from phomymo.
 - **Printer protocol.** Each M110 print job sends: speed `1B 4E 0D`, density `1B 4E 04`, media `1F 11 0A`, a `GS v 0` raster, then the footer `1F F0 05 00 1F F0 03 00`. Data goes to GATT service `FF00`, characteristic `FF02`, in 128-byte chunks 20 ms apart. These values come from phomemo-tools and pyphomemo.
 - **Responsiveness.** All BLE work runs in its own FreeRTOS task, so scans and reconnects never freeze the touchscreen.
 - **Swapping printers.** The printer sits behind the `LabelPrinter` interface (`Printer.h`), so another printer only needs a new class.
@@ -120,7 +128,7 @@ Files in `case/`: `datepip_bezel.stl`, `datepip_back.stl`, `datepip_stand.stl`, 
 
 The `site/` folder is the whole website: home page with a live label preview, in-browser firmware installer (ESP Web Tools, self-hosted), downloads, the manual, privacy policy and terms. It loads nothing from other servers, and `site/_headers` sets a strict content security policy.
 
-- **Build:** `sh site/build.sh` copies the newest firmware, STLs and manual into the site and writes `site/firmware/manifest.json`.
+- **Build:** `sh site/build.sh` copies the firmware version named in `Config.h`, the STLs and manual into the site and writes `site/firmware/manifest.json`. The installer gets the firmware in pieces that leave the saved-settings area alone.
 - **Deploy with Wrangler (`wrangler.jsonc`):** `npm install`, `npx wrangler login`, then `npm run deploy`. That builds `site/` and publishes it to datepip.com and www.datepip.com as a static-assets Worker. `npm run dev` previews it at http://localhost:8787; `npm run check` is a dry run.
 - **Later, from GitHub:** connect the repo in Cloudflare (Workers Builds) with deploy command `npm run deploy`.
 - **Email:** the pages list hello@datepip.com; set it up with Cloudflare Email Routing.
@@ -128,7 +136,7 @@ The `site/` folder is the whole website: home page with a live label preview, in
 ## Repository and releases
 
 - **CI:** `.github/workflows/build.yml` builds both boards on every push and pull request.
-- **Releases:** push a tag that matches `DS_FW_VERSION` (for example `git tag v4.3.4 && git push origin v4.3.4`). `.github/workflows/release.yml` builds that tag and publishes a GitHub release with both firmware images, the STLs, the manual and SHA-256 checksums.
+- **Releases:** push a tag that matches `DS_FW_VERSION` (for example `git tag v4.3.5 && git push origin v4.3.5`). `.github/workflows/release.yml` builds that tag and publishes a GitHub release with both firmware images, the STLs, the manual and SHA-256 checksums.
 - **Dependencies:** Dependabot (`.github/dependabot.yml`) opens weekly pull requests for Wrangler and the GitHub Actions. LovyanGFX and NimBLE-Arduino are pinned to tags in `platformio.ini` and updated by hand.
 - **Security:** see `SECURITY.md`.
 
@@ -146,8 +154,10 @@ Third-party libraries keep their own licences: LovyanGFX (FreeBSD), NimBLE-Ardui
 
 ## Revision history (most recent first)
 
+- **4.3.5** (2026-12-21): **Fixes.** Updates can now keep your settings: the browser installer no longer overwrites them, and `.update.bin` files are provided (every earlier `.factory.bin` cleared them). A Bluetooth dropout no longer makes DatePip forget the printer. Choose printer works while another printer is connected. An unused setup screen retries the saved Wi-Fi every 3 minutes. The setup network name now comes from the device-specific part of the address. "+1 day" wording. Pick a date follows midnight. Idle screens return home and dim. Docs corrected.
 - **4.3.4** (2026-12-20): Home screen shows the firmware version in grey next to "DatePip" when the status line is idle.
 - **4.3.3** (2026-12-20): Home screen: TODAY is full width; PICK DATE replaces the third (+7) use-by button; "DatePip" shown in teal in the status line when it is idle. Setup portal shows two use-by fields (the third saved value is kept but unused).
+- **Case 1.8** (2026-12-22): Fix: in 1.7 the screw posts were held by a 0.5 mm ring and could snap off. Posts are now thicker, joined to the case corners and solid around the recess, and the recess ceiling prints as clean bridges at 0.2 mm layers. Reprint the back shell only.
 - **Case 1.7** (2026-12-20): Screw recesses 3.3 mm deep so socket-cap heads sit flush (pan heads still fit); wider standoff collars under the floor keep the recesses closed. Reprint the back shell only.
 - **Case 1.6** (2026-12-20): BOOT/RESET holes moved 1 mm toward the USB edge after a test print. Reprint the back shell only.
 - **Case 1.5** (2026-12-20): Fix: the 1.3/1.4 back-shell STL was mirrored when it was turned over for printing, so "datepip.com" printed backwards. Reprint the back shell only; bezel and stand are unchanged.

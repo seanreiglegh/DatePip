@@ -1,6 +1,6 @@
 // =============================================================================
 //  DatePip Rev 4 — Ui.cpp
-//  Revision: 4.3.4
+//  Revision: 4.3.5
 //  Copyright (C) 2026 Sean Reigle
 //  SPDX-License-Identifier: GPL-3.0-or-later
 // -----------------------------------------------------------------------------
@@ -12,6 +12,9 @@
 //  Only changed regions are redrawn to avoid flicker on the SPI panel.
 // -----------------------------------------------------------------------------
 //  Revision history (most recent first)
+//    4.3.5 2026-12-21 "+1 day" on the use-by buttons; Pick a date redraws when
+//                     the day changes; Setup, Choose printer and Pick a date
+//                     return to the home screen and dim after 5 idle minutes.
 //    4.3.4 2026-12-20 Firmware version shown in grey after "DatePip" in the
 //                     idle footer.
 //    4.3.3 2026-12-20 Layout: TODAY full width; PICK DATE takes the third
@@ -161,6 +164,7 @@ PrinterState g_printPs = PrinterState::Off;
 
 // Pick date screen.
 int g_pickDays = 1;   // remembered while powered
+int g_pickToday = -1; // day the shown date was worked out from
 
 // RGB LED (active-low).
 uint32_t g_ledUntil = 0;
@@ -324,7 +328,7 @@ void drawMainButtons(time_t now, bool enabled) {
 
   for (int i = 0; i < cfg::kUseByButtons; ++i) {
     char l1[16];
-    snprintf(l1, sizeof(l1), "+%u days", unsigned(s.useBy[i]));
+    snprintf(l1, sizeof(l1), "+%u %s", unsigned(s.useBy[i]), s.useBy[i] == 1 ? "day" : "days");
     if (net::timeValid()) {
       struct tm ub;
       const time_t u = label::addDays(now, s.useBy[i]);
@@ -658,8 +662,11 @@ void drawDateValue() {
     text(big, 160, 62, &fonts::FreeSansBold24pt7b, kText);
     text(g_pickDays == 1 ? "day" : "days", 160, 100, &fonts::FreeSans9pt7b, kMuted);
   }
-  const time_t when = label::addDays(time(nullptr), g_pickDays);
+  const time_t now = time(nullptr);
   struct tm t;
+  localtime_r(&now, &t);
+  g_pickToday = t.tm_yday;
+  const time_t when = label::addDays(now, g_pickDays);
   localtime_r(&when, &t);
   char line[40];
   snprintf(line, sizeof(line), "%s, ", label::dayName(t));
@@ -686,6 +693,13 @@ void stepDate(int delta) {
   if (v == g_pickDays) return;
   g_pickDays = v;
   drawDateValue();
+}
+
+void loopDatePick() {
+  const time_t now = time(nullptr);
+  struct tm t;
+  localtime_r(&now, &t);
+  if (t.tm_yday != g_pickToday) drawDateValue();  // midnight passed
 }
 
 // ---------------------------------------------------------------- portal
@@ -858,7 +872,12 @@ void handleTouch() {
     }
   }
 
-  if (!g_dim && g_screen == Screen::Main && now - g_lastTouchMs > cfg::kDimAfterMs) {
+  if (!g_dim && g_screen != Screen::Printing && g_screen != Screen::Portal &&
+      now - g_lastTouchMs > cfg::kDimAfterMs) {
+    if (g_screen != Screen::Main) {
+      g_screen     = Screen::Main;
+      g_fullRedraw = true;
+    }
     lcd.setBrightness(cfg::kBrightnessDim);
     g_dim = true;
   }
@@ -941,6 +960,8 @@ void loop() {
       loopPicker();
       break;
     case Screen::DatePick:
+      loopDatePick();
+      break;
     case Screen::Settings:
     case Screen::Portal:
       break;
